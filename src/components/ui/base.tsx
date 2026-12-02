@@ -1,6 +1,7 @@
 import clsx from 'clsx'
 import Link from 'next/link'
 import type { ComponentProps, ReactNode } from 'react'
+import { iniciais } from '@/lib/formato'
 
 export const cx = clsx
 
@@ -179,7 +180,7 @@ export function Aviso({ tom = 'info', titulo, children }: { tom?: 'info' | 'avis
 }
 
 export function Avatar({ nome, tamanho = 28 }: { nome: string; tamanho?: number }) {
-  const ini = nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('')
+  const ini = iniciais(nome)
   const hue = [...nome].reduce((a, c) => a + c.charCodeAt(0), 0) % 360
   return (
     <span className="grid shrink-0 place-items-center rounded-full text-[11px] font-semibold text-white" style={{ width: tamanho, height: tamanho, background: `oklch(0.58 0.09 ${hue})` }}>{ini}</span>
