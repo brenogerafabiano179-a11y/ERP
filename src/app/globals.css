@@ -1,0 +1,71 @@
+@import "tailwindcss";
+
+/* =====================================================================
+   Growthfy ERP · Design System
+   Base neutra e fria (cinzas levemente azulados), uma cor de marca
+   (verde Growthfy) usada com parcimônia, superfícies em camadas com
+   bordas finas em vez de sombras pesadas. Densidade de software de
+   trabalho: 13–14px no corpo, números tabulares.
+   ===================================================================== */
+
+@theme {
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-bg: #f7f8fa;
+  --color-surface: #ffffff;
+  --color-subtle: #f2f4f7;
+  --color-muted: #e9ecf1;
+  --color-line: #e4e7ec;
+  --color-line-strong: #d0d5dd;
+  --color-ink: #0f1728;
+  --color-ink-2: #344054;
+  --color-ink-3: #667085;
+  --color-ink-4: #98a2b3;
+
+  --color-brand: #0b7a5f;
+  --color-brand-600: #096a52;
+  --color-brand-50: #e8f5f0;
+  --color-brand-100: #cdeadf;
+
+  --color-ok: #067647;
+  --color-ok-bg: #ecfdf3;
+  --color-warn: #b54708;
+  --color-warn-bg: #fffaeb;
+  --color-bad: #c01048;
+  --color-bad-bg: #fff1f3;
+  --color-info: #175cd3;
+  --color-info-bg: #eff8ff;
+
+  --radius-sm: 6px;
+  --radius-md: 8px;
+  --radius-lg: 12px;
+
+  --shadow-pop: 0 1px 2px rgb(16 24 40 / 0.04), 0 12px 32px -8px rgb(16 24 40 / 0.18);
+  --shadow-card: 0 1px 2px rgb(16 24 40 / 0.04);
+
+  --animate-in: fade-in 160ms cubic-bezier(.2,.8,.2,1);
+  --animate-slide: slide-in 200ms cubic-bezier(.2,.8,.2,1);
+}
+
+@keyframes fade-in { from { opacity: 0; transform: translateY(4px) scale(.99) } to { opacity: 1; transform: none } }
+@keyframes slide-in { from { opacity: 0; transform: translateX(16px) } to { opacity: 1; transform: none } }
+@keyframes shimmer { 0% { background-position: -400px 0 } 100% { background-position: 400px 0 } }
+
+html { -webkit-font-smoothing: antialiased; text-rendering: optimizeLegibility; }
+body { background: var(--color-bg); color: var(--color-ink); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; font-feature-settings: "cv11", "ss01"; }
+.num { font-variant-numeric: tabular-nums; }
+::selection { background: var(--color-brand-100); }
+
+:focus-visible { outline: 2px solid var(--color-brand); outline-offset: 2px; border-radius: 4px; }
+
+.skeleton { background: linear-gradient(90deg, var(--color-subtle) 0px, var(--color-muted) 80px, var(--color-subtle) 160px); background-size: 800px 100%; animation: shimmer 1.2s linear infinite; border-radius: 6px; }
+
+/* Barra de rolagem discreta */
+* { scrollbar-width: thin; scrollbar-color: var(--color-line-strong) transparent; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}
+
+dialog::backdrop { background: rgb(15 23 40 / 0.45); backdrop-filter: blur(2px); }
