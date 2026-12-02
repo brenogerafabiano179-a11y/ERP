@@ -157,12 +157,12 @@ export function Vazio({ icone, titulo, descricao, acao }: { icone?: ReactNode; t
 
 export function Indicador({ rotulo, valor, detalhe, tom, icone }: { rotulo: string; valor: ReactNode; detalhe?: ReactNode; tom?: 'ok' | 'erro' | 'neutro'; icone?: ReactNode }) {
   return (
-    <Cartao className="p-4">
-      <div className="flex items-center justify-between">
-        <p className="text-[12.5px] font-medium text-ink-3">{rotulo}</p>
+    <Cartao className="p-3 sm:p-4">
+      <div className="flex items-center justify-between gap-2">
+        <p className="truncate text-[12px] font-medium text-ink-3 sm:text-[12.5px]">{rotulo}</p>
         {icone && <span className="text-ink-4">{icone}</span>}
       </div>
-      <p className="num mt-1.5 text-[22px] font-semibold tracking-[-0.02em] text-ink">{valor}</p>
+      <p className="num mt-1.5 truncate text-[17px] font-semibold tracking-[-0.02em] text-ink sm:text-[22px]">{valor}</p>
       {detalhe && <p className={cx('mt-1 text-[12.5px]', tom === 'ok' ? 'text-ok' : tom === 'erro' ? 'text-bad' : 'text-ink-3')}>{detalhe}</p>}
     </Cartao>
   )

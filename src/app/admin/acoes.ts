@@ -4,12 +4,15 @@ import { redirect } from 'next/navigation'
 import { z } from 'zod'
 import { autenticarAdmin, criarSessaoAdmin, encerrarSessaoAdmin, executarAdmin, auditarAdmin } from '@/server/admin'
 import { ErroAcesso } from '@/server/auth'
+import { dentroDoLimite, ipDaRequisicao } from '@/server/limites'
 import { ErroNegocio } from '@/server/acao'
 import { hoje, somaDias } from '@/server/servicos/financeiro'
+import { confirmarPagamento } from '@/server/servicos/cobranca'
 
 export async function entrarAdmin(e: unknown): Promise<{ ok: false; erro: string } | { ok: true }> {
   const d = z.object({ email: z.string().email(), senha: z.string().min(1) }).safeParse(e)
   if (!d.success) return { ok: false, erro: 'Informe e-mail e senha.' }
+  if (!(await dentroDoLimite(`admin:${await ipDaRequisicao()}`, 10, 15))) return { ok: false, erro: 'Muitas tentativas. Aguarde 15 minutos.' }
   let id: string | null
   try { id = await autenticarAdmin(d.data.email, d.data.senha) } catch (err) { return { ok: false, erro: err instanceof ErroAcesso ? err.message : 'Falha ao entrar.' } }
   if (!id) return { ok: false, erro: 'E-mail ou senha incorretos.' }
@@ -48,15 +51,7 @@ export async function baixarFatura(e: { id: string; acao: 'pagar' | 'cancelar' }
     if (!f) throw new ErroNegocio('Fatura não encontrada.')
     if (!['pendente', 'vencida'].includes(f.status)) throw new ErroNegocio('Fatura já paga ou cancelada.')
     if (d.acao === 'cancelar') await db.q(`update faturas_plataforma set status = 'cancelada' where id = $1`, [d.id])
-    else {
-      await db.q(`update faturas_plataforma set status = 'paga', pago_em = now() where id = $1`, [d.id])
-      if (f.assinatura_id) {
-        const s = await db.um<{ ciclo: string }>(`update assinaturas set status = 'ativa' where id = $1 returning ciclo`, [f.assinatura_id])
-        const prox = s?.ciclo === 'anual' ? `($2::date + interval '1 year')::date` : `($2::date + interval '1 month')::date`
-        await db.q(`update assinaturas set proxima_cobranca = ${prox} where id = $1`, [f.assinatura_id, f.vencimento > hoje() ? f.vencimento : hoje()])
-      }
-      await db.q(`update empresas set status = 'ativa', atualizado_em = now() where id = $1 and status <> 'cancelada'`, [f.empresa_id])
-    }
+    else await confirmarPagamento(db, d.id)
     await auditarAdmin(db, a.id, `fatura_${d.acao}`, 'fatura', d.id, { empresa_id: f.empresa_id })
   }, R)
 }

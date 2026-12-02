@@ -21,6 +21,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     segmentos: await db.q<{ segmento: string; n: number }>(`select segmento, count(*)::int n from empresas where onboarding_ok and status <> 'cancelada' group by 1 order by 2 desc`),
     recentes: await db.q<{ id: string; nome: string; segmento: string; status: string; criado_em: string; trial_ate: string | null }>(
       `select id, coalesce(fantasia, razao_social) nome, segmento, status, criado_em, trial_ate from empresas where onboarding_ok order by criado_em desc limit 8`),
+    rotina: (await db.um<{ valor: { quando: string; renovacoes: number; empresas_inadimplentes: number } }>(`select valor from config_global where chave = 'ultima_rotina'`))?.valor ?? null,
     expirando: await db.q<{ id: string; nome: string; trial_ate: string }>(`select id, coalesce(fantasia, razao_social) nome, trial_ate::text from empresas where status = 'trial' and trial_ate between current_date and current_date + 3 order by trial_ate`),
   }))
   const conv = d.emp.ativa + d.emp.canc + d.emp.inad > 0 ? Math.round((d.emp.ativa / Math.max(1, d.emp.total - d.emp.trial)) * 100) : null
@@ -28,7 +29,11 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ s
     <>
       <Cabecalho titulo="Visão geral" descricao="Indicadores da plataforma. Dados de negócio das empresas não aparecem aqui (LGPD): só metadados de conta e uso." />
       {sp.sem_acesso && <div className="mb-4"><Aviso tom="aviso">Seu papel no painel não dá acesso àquela área.</Aviso></div>}
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      {(!d.rotina || Date.now() - new Date(d.rotina.quando).getTime() > 26 * 3600e3) && (
+        <div className="mb-4"><Aviso tom="erro" titulo="Rotina diária parada">{d.rotina ? `Última execução ${relativo(d.rotina.quando)}.` : 'Ainda não rodou nenhuma vez.'} Sem ela, faturas de renovação não são geradas e inadimplentes não são bloqueados. Confira o Cron da Vercel e a variável CRON_SECRET.</Aviso></div>
+      )}
+      {(!process.env.RESEND_API_KEY || !process.env.EMAIL_REMETENTE) && <div className="mb-4"><Aviso tom="aviso" titulo="E-mail não configurado">Recuperação de senha, convites e avisos de cobrança não estão sendo enviados. Configure RESEND_API_KEY e EMAIL_REMETENTE.</Aviso></div>}
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Indicador rotulo="MRR" valor={moeda(d.mrr.mrr)} detalhe={`${d.emp.ativa} assinante(s) ativo(s)`} tom="ok" />
         <Indicador rotulo="Empresas em teste" valor={numero(d.emp.trial)} detalhe={`${d.expirando.length} terminam em até 3 dias`} />
         <Indicador rotulo="Novas em 30 dias" valor={numero(d.emp.novas30)} detalhe={conv == null ? 'Sem histórico de conversão' : `Conversão ${conv}% após o teste`} />

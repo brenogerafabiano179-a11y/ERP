@@ -41,6 +41,8 @@ function traduzir(e: unknown): string {
     case '23514': return 'Algum valor está fora do permitido. Confira os campos.'
     case '42501': return 'Acesso negado.'
     case '22P02': return 'Valor inválido em algum campo.'
+    case '40P01': case '40001': case '55P03': return 'Outra pessoa alterou estes dados ao mesmo tempo. Tente de novo.'
+    case '57014': return 'A operação demorou demais e foi cancelada. Tente de novo.'
   }
   if (/row-level security/i.test(err.message ?? '')) return 'Acesso negado.'
   return 'Não foi possível concluir. Tente novamente; se continuar, fale com o suporte.'

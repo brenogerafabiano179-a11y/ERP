@@ -37,7 +37,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
     <>
       <Cabecalho titulo="Pessoas e comissões" descricao="Equipe, estrutura e comissões geradas automaticamente quando uma venda com vendedor é faturada."
         acoes={aba === 'equipe' && podeCriar && <FormColaborador {...listas} />} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-3">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
         <Indicador rotulo="Colaboradores ativos" valor={ativos.length} detalhe={`${ativos.filter((c) => c.tem_acesso).length} com acesso ao sistema`} />
         <Indicador rotulo="Comissões a pagar" valor={moeda(d.resumo.pend)} tom={d.resumo.pend ? 'erro' : 'neutro'} />
         <Indicador rotulo="Comissões pagas no mês" valor={moeda(d.resumo.pagas)} />

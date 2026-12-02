@@ -108,11 +108,14 @@ export async function faturarPedido(db: Db, ctx: Ctx, id: string) {
   if (!(v.total > 0)) throw new ErroNegocio('O total do pedido precisa ser maior que zero.')
 
   const itens = await db.q<{ produto_id: string | null; quantidade: number; tipo: string | null }>(
-    `select vi.produto_id, vi.quantidade, p.tipo from venda_itens vi left join produtos p on p.id = vi.produto_id where vi.venda_id = $1`, [id])
+    `select vi.produto_id, vi.quantidade, p.tipo from venda_itens vi left join produtos p on p.id = vi.produto_id where vi.venda_id = $1 order by vi.produto_id`, [id])
   for (const i of itens) {
     if (i.produto_id && i.tipo === 'produto')
       await movimentar(db, ctx, { produto_id: i.produto_id, tipo: 'saida', quantidade: i.quantidade, origem_tipo: 'venda', origem_id: id, observacao: `Pedido nº ${v.numero}` })
   }
+
+  // custo dos itens congelado no momento da venda (custo médio vigente), base do CMV no DRE
+  await db.q(`update venda_itens vi set custo_unit = p.custo from produtos p where p.id = vi.produto_id and vi.venda_id = $1`, [id])
 
   const soServico = itens.every((i) => i.tipo === 'servico' || !i.produto_id)
   const categoria = await categoriaPorNome(db, soServico ? 'Prestação de serviços' : 'Vendas de produtos', 'receita')
@@ -144,7 +147,7 @@ export async function cancelarVenda(db: Db, ctx: Ctx, id: string, motivo: string
   let resumo = { cancelados: 0, estornado: 0 }
   if (v.status === 'faturado') {
     const itens = await db.q<{ produto_id: string | null; quantidade: number; custo_unit: number; tipo: string | null }>(
-      `select vi.produto_id, vi.quantidade, vi.custo_unit, p.tipo from venda_itens vi left join produtos p on p.id = vi.produto_id where vi.venda_id = $1`, [id])
+      `select vi.produto_id, vi.quantidade, vi.custo_unit, p.tipo from venda_itens vi left join produtos p on p.id = vi.produto_id where vi.venda_id = $1 order by vi.produto_id`, [id])
     for (const i of itens) {
       if (i.produto_id && i.tipo === 'produto')
         await movimentar(db, ctx, { produto_id: i.produto_id, tipo: 'entrada', quantidade: i.quantidade, custo_unit: i.custo_unit, origem_tipo: 'cancelamento', origem_id: id, observacao: `Cancelamento do pedido nº ${v.numero}` })

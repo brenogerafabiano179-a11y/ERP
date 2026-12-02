@@ -19,7 +19,7 @@ export function FormCadastro() {
           </Campo>
           <label className="flex items-start gap-2.5 text-[12.5px] text-ink-3">
             <input type="checkbox" name="aceite" className="mt-0.5 size-4 accent-[var(--color-brand)]" />
-            <span>Li e aceito os termos de uso e a política de privacidade (LGPD).</span>
+            <span>Li e aceito os <a href="/termos" target="_blank" className="font-medium text-brand hover:underline">termos de uso</a> e a <a href="/privacidade" target="_blank" className="font-medium text-brand hover:underline">política de privacidade</a>.</span>
           </label>
           {campos.aceite && <p className="-mt-2 text-[12px] text-bad">{campos.aceite}</p>}
           <Botao variante="primario" tamanho="lg" type="submit" carregando={pendente} className="w-full">Criar conta e configurar empresa</Botao>

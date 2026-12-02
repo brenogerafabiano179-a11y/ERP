@@ -76,7 +76,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
         </div>
       )}
 
-      <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
         {d.fat && <Indicador rotulo="Faturado no mês" valor={moeda(d.fat.mes)} icone={<TrendingUp size={15} />}
           detalhe={varFat == null ? `${d.fat.qtd} venda(s)` : `${pct(varFat)} vs. mesmo período do mês anterior`} tom={varFat == null ? 'neutro' : varFat >= 0 ? 'ok' : 'erro'} />}
         {d.saldo && <Indicador rotulo="Saldo em caixa e bancos" valor={moeda(d.saldo.saldo)} icone={<Wallet size={15} />} detalhe="Saldo inicial + baixas registradas" />}
@@ -117,7 +117,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
         )}
       </div>
 
-      <div className="mt-4 grid gap-4 lg:grid-cols-2">
+      <div className={`mt-4 grid gap-4 ${srv && est ? 'lg:grid-cols-2' : ''}`}>
         {srv && (
           <Cartao>
             <CartaoTitulo titulo={voc.oss} acoes={<BotaoLink href="/servicos" tamanho="sm" variante="fantasma">Ver todas →</BotaoLink>} />
@@ -133,7 +133,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ b
         )}
         {est && (
           <Cartao>
-            <CartaoTitulo titulo="Estoque abaixo do mínimo" acoes={<BotaoLink href="/estoque?filtro=baixo" tamanho="sm" variante="fantasma">Ver estoque →</BotaoLink>} />
+            <CartaoTitulo titulo="Estoque abaixo do mínimo" acoes={<BotaoLink href="/estoque?aba=baixo" tamanho="sm" variante="fantasma">Ver estoque →</BotaoLink>} />
             {d.baixo.length ? (
               <Tabela><thead><tr><Th>Produto</Th><Th direita>Saldo</Th><Th direita>Mínimo</Th></tr></thead>
                 <tbody>{d.baixo.map((p) => (

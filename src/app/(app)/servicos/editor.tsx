@@ -39,7 +39,7 @@ export function EditorOS({ inicial, clientes, colaboradores, produtos, voc, camp
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-      <div className="grid content-start gap-4">
+      <div className="grid min-w-0 content-start gap-4">
         <Cartao className="grid gap-4 p-5">
           <div className="grid gap-4 sm:grid-cols-2">
             <Campo rotulo={voc.cliente} obrigatorio erro={erros.pessoa_id}>

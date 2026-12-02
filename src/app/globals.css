@@ -69,3 +69,8 @@ body { background: var(--color-bg); color: var(--color-ink); font-family: var(--
 }
 
 dialog::backdrop { background: rgb(15 23 40 / 0.45); backdrop-filter: blur(2px); }
+
+/* Itens de grid podem encolher: tabelas largas rolam dentro do próprio cartão em vez de alargar a página no celular */
+@layer base {
+  .grid > * { min-width: 0; }
+}

@@ -37,7 +37,7 @@ export default async function Page({ params }: { params: Promise<{ id: string }>
           {['suspensa', 'inadimplente'].includes(e.status) && <BotaoConfirmar acao={mudarStatusEmpresa} entrada={{ id, acao: 'reativar' }} titulo="Reativar empresa?" mensagem="Sem assinatura paga, volta ao teste por 3 dias." rotulo="Reativar" tamanho="md" variante="primario" />}
           {!['suspensa', 'cancelada'].includes(e.status) && <BotaoConfirmar acao={mudarStatusEmpresa} entrada={{ id, acao: 'suspender' }} titulo="Suspender empresa?" mensagem="Os usuários perdem acesso a tudo, exceto à tela de assinatura. Os dados são mantidos." rotulo="Suspender" perigo pedirMotivo tamanho="md" />}
         </>} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-3 xl:grid-cols-6">
+      <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-6">
         <Indicador rotulo="Cadastros" valor={numero(d.uso.pessoas)} /><Indicador rotulo="Produtos" valor={numero(d.uso.produtos)} />
         <Indicador rotulo="Vendas (30d)" valor={numero(d.uso.vendas30)} /><Indicador rotulo="Lançamentos (30d)" valor={numero(d.uso.lanc30)} />
         <Indicador rotulo="OS (30d)" valor={numero(d.uso.os30)} /><Indicador rotulo="Perguntas IA (30d)" valor={numero(d.uso.ia30)} />

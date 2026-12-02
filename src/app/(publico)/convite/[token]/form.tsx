@@ -13,6 +13,7 @@ export function FormConvite({ token, existe, logadoComoConvidado }: { token: str
         <>
           <Campo rotulo="Seu nome" erro={campos.nome}><Entrada name="nome" className="h-10" autoFocus /></Campo>
           {!existe && <Campo rotulo="Crie uma senha" erro={campos.senha} ajuda="Mínimo de 8 caracteres, com letras e números."><Entrada name="senha" type="password" className="h-10" autoComplete="new-password" /></Campo>}
+          {!existe && <p className="text-[12.5px] text-ink-3">Ao aceitar, você concorda com os <a href="/termos" target="_blank" className="text-brand hover:underline">termos de uso</a> e a <a href="/privacidade" target="_blank" className="text-brand hover:underline">política de privacidade</a>.</p>}
           <Botao variante="primario" tamanho="lg" type="submit" carregando={pendente} className="w-full">Aceitar convite</Botao>
         </>
       )}

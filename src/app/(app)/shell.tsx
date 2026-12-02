@@ -96,12 +96,14 @@ export function Shell({ grupos, usuario, perfil, empresa, empresas, aviso, aviso
         ))}
       </div>
       <div className="border-t border-line p-3">
-        <div className="flex items-center gap-2.5 rounded-lg px-2 py-1.5">
-          <Avatar nome={usuario.nome} />
-          <div className="min-w-0 flex-1">
-            <p className="truncate text-[12.5px] font-medium text-ink">{usuario.nome}</p>
-            <p className="truncate text-[11.5px] text-ink-3">{perfil}</p>
-          </div>
+        <div className="flex items-center gap-1 rounded-lg">
+          <Link href="/conta" title="Minha conta" className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg px-2 py-1.5 hover:bg-subtle">
+            <Avatar nome={usuario.nome} />
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-[12.5px] font-medium text-ink">{usuario.nome}</span>
+              <span className="block truncate text-[11.5px] text-ink-3">{perfil}</span>
+            </span>
+          </Link>
           <form action={sair}><button title="Sair" aria-label="Sair" className="rounded-md p-1.5 text-ink-3 hover:bg-subtle hover:text-ink"><LogOut size={15} /></button></form>
         </div>
       </div>

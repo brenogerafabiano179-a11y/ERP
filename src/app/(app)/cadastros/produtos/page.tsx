@@ -6,7 +6,7 @@ import { AbasUrl, BotaoConfirmar, BuscaUrl } from '@/components/ui/cliente'
 import { Paginacao, offset, POR_PAGINA } from '@/components/ui/paginacao'
 import { moeda, numero } from '@/lib/formato'
 import { FormProduto, type ProdutoForm } from '../form-produto'
-import { alternarAtivoProduto } from '../acoes'
+import { alternarAtivoProduto, excluirProduto } from '../acoes'
 
 export const metadata = { title: 'Produtos e serviços' }
 
@@ -33,6 +33,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
   })
   const camposSeg = ctx.seg.campos.produto ?? []
   const podeEditar = pode(ctx, 'cadastros', 'editar')
+  const podeExcluir = pode(ctx, 'cadastros', 'excluir')
 
   return (
     <>
@@ -70,6 +71,8 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
                           <FormProduto produto={p} camposSeg={camposSeg} categorias={categorias} verCusto={verCusto} />
                           <BotaoConfirmar acao={alternarAtivoProduto} entrada={{ id: p.id }} variante="fantasma" titulo={p.ativo ? 'Desativar item' : 'Reativar item'}
                             mensagem={p.ativo ? 'O item deixa de aparecer em vendas e compras. O histórico continua.' : 'O item volta a aparecer nas seleções.'} rotulo={p.ativo ? 'Desativar' : 'Reativar'} />
+                          {podeExcluir && <BotaoConfirmar acao={excluirProduto} entrada={{ id: p.id }} variante="fantasma" perigo titulo="Excluir item?"
+                            mensagem="Só é possível excluir itens que nunca foram usados em vendas, compras, OS ou estoque. Se já foi usado, desative." rotulo="Excluir" />}
                         </span>
                       )}
                     </Td>

@@ -25,7 +25,9 @@ export default async function Page() {
     <>
       <Cabecalho titulo="Assinatura" descricao="Plano, cobrança e faturas da sua conta no Growthfy ERP." />
       <div className="grid gap-4">
-        {leitura && <Aviso tom="erro" titulo={e.status === 'cancelada' ? 'Assinatura cancelada' : e.status === 'suspensa' ? 'Conta suspensa' : 'Teste grátis encerrado'}>O sistema está em modo somente leitura. Escolha um plano para voltar a lançar dados. Nada foi apagado.</Aviso>}
+        {leitura && (e.status === 'inadimplente'
+          ? <Aviso tom="erro" titulo="Aguardando pagamento">O acesso completo volta assim que a fatura em aberto for paga. Nada foi apagado.</Aviso>
+          : <Aviso tom="erro" titulo={e.status === 'cancelada' ? 'Assinatura cancelada' : e.status === 'suspensa' ? 'Conta suspensa' : 'Teste grátis encerrado'}>O sistema está em modo somente leitura. Escolha um plano para voltar a lançar dados. Nada foi apagado.</Aviso>)}
         <Cartao className="grid gap-4 p-5 sm:grid-cols-4">
           <div><p className="text-[12px] text-ink-3">Situação</p><div className="mt-1"><SeloStatus status={e.status} /></div></div>
           <div><p className="text-[12px] text-ink-3">Plano</p><p className="mt-1 font-medium text-ink">{d.assinatura?.plano ?? '—'} {d.assinatura && <span className="text-ink-3">· {d.assinatura.ciclo}</span>}</p></div>

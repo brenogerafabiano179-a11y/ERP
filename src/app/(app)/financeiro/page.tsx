@@ -56,22 +56,26 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
       <Cabecalho titulo={R ? 'Contas a receber' : 'Contas a pagar'}
         descricao={R ? 'Parcelas de vendas faturadas e lançamentos avulsos. Selecione várias para dar baixa de uma vez.' : 'Compras recebidas, comissões, contas fixas e despesas avulsas.'}
         acoes={pode(ctx, 'financeiro', 'criar') && <NovoLancamento tipo={tipo} pessoas={d.pessoas} categorias={d.categorias} centros={d.centros} contas={d.contas} abrir={sp.novo === '1'} />} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Indicador rotulo="Em aberto" valor={moeda(d.resumo.aberto)} />
         <Indicador rotulo="Vencido" valor={moeda(d.resumo.vencido)} tom={d.resumo.vencido > 0 ? 'erro' : 'ok'} detalhe={d.resumo.vencido > 0 ? (R ? 'Cobrar clientes' : 'Regularizar pagamentos') : 'Nada vencido'} />
         <Indicador rotulo="Vence hoje" valor={moeda(d.resumo.hoje)} />
         <Indicador rotulo={R ? 'Recebido no mês' : 'Pago no mês'} valor={moeda(d.resumo.mes_pago)} />
       </div>
       <Cartao>
-        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line px-4 py-3">
-          <AbasUrl padrao="abertos" opcoes={[{ valor: 'abertos', rotulo: 'A vencer', contagem: n('abertos') }, { valor: 'vencidos', rotulo: 'Vencidos', contagem: n('vencidos') }, { valor: 'pagos', rotulo: R ? 'Recebidos' : 'Pagos', contagem: n('pagos') }, { valor: 'cancelados', rotulo: 'Cancelados' }, { valor: 'todos', rotulo: 'Todos' }]} />
-          <div className="flex flex-wrap items-center gap-2">
-            <form className="flex items-center gap-1.5 text-[12.5px] text-ink-3">
-              <input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="aba" value={aba} />
-              <Entrada type="date" name="de" defaultValue={de ?? ''} className="h-8 w-[140px]" aria-label="De" /> até <Entrada type="date" name="ate" defaultValue={ate ?? ''} className="h-8 w-[140px]" aria-label="Até" />
-              <button className="rounded-md border border-line-strong px-2.5 py-1.5 text-ink-2 hover:bg-subtle">Filtrar</button>
+        <div className="grid gap-3 border-b border-line px-4 py-3">
+          <div className="-mx-1 overflow-x-auto px-1">
+            <AbasUrl padrao="abertos" opcoes={[{ valor: 'abertos', rotulo: 'A vencer', contagem: n('abertos') }, { valor: 'vencidos', rotulo: 'Vencidos', contagem: n('vencidos') }, { valor: 'pagos', rotulo: R ? 'Recebidos' : 'Pagos', contagem: n('pagos') }, { valor: 'cancelados', rotulo: 'Cancelados' }, { valor: 'todos', rotulo: 'Todos' }]} />
+          </div>
+          <div className="flex flex-col gap-2 sm:flex-row sm:items-center">
+            <div className="min-w-0 sm:max-w-sm sm:flex-1"><BuscaUrl placeholder="Descrição, pessoa ou categoria" /></div>
+            <form className="flex flex-wrap items-center gap-1.5 text-[12.5px] text-ink-3 sm:ml-auto">
+              <input type="hidden" name="tipo" value={tipo} /><input type="hidden" name="aba" value={aba} />{q && <input type="hidden" name="q" value={q} />}
+              <span className="mr-0.5">{aba === 'pagos' ? (R ? 'Recebidos de' : 'Pagos de') : 'Vencimento de'}</span>
+              <span className="w-[140px]"><Entrada type="date" name="de" defaultValue={de ?? ''} className="h-8" aria-label="De" /></span> até <span className="w-[140px]"><Entrada type="date" name="ate" defaultValue={ate ?? ''} className="h-8" aria-label="Até" /></span>
+              <button className="h-8 rounded-md border border-line-strong px-2.5 text-ink-2 hover:bg-subtle">Aplicar</button>
+              {(de || ate) && <a href={`?tipo=${tipo}&aba=${aba}${q ? `&q=${encodeURIComponent(q)}` : ''}`} className="px-1 text-brand hover:underline">limpar</a>}
             </form>
-            <BuscaUrl placeholder="Descrição, pessoa ou categoria" />
           </div>
         </div>
         {d.titulos.length ? (

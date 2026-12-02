@@ -55,8 +55,10 @@ export async function autenticar(email: string, senha: string): Promise<{ ok: tr
       return { ok: false, erro: 'Muitas tentativas. Aguarde alguns minutos e tente de novo.' }
     if (!(await confereSenha(senha, u.senha_hash))) {
       const t = u.tentativas + 1
-      await db.q(`update usuarios set tentativas = $2, bloqueado_ate = case when $2 >= $3 then now() + ($4 || ' minutes')::interval else null end where id = $1`,
-        [u.id, t >= MAX_TENTATIVAS ? 0 : t, MAX_TENTATIVAS, String(BLOQUEIO_MIN)])
+      // na 5ª falha seguida: bloqueia por BLOQUEIO_MIN e zera o contador para o próximo ciclo
+      await db.q(`update usuarios set tentativas = case when $2::int >= $3::int then 0 else $2::int end,
+                  bloqueado_ate = case when $2::int >= $3::int then now() + ($4::text || ' minutes')::interval else null end where id = $1`,
+        [u.id, t, MAX_TENTATIVAS, String(BLOQUEIO_MIN)])
       return { ok: false, erro: generico }
     }
     await db.q('update usuarios set tentativas = 0, bloqueado_ate = null, ultimo_acesso = now() where id = $1', [u.id])
@@ -158,7 +160,8 @@ export function empresaSomenteLeitura(ctx: Contexto | null) {
   if (!e) return true
   if (ctx?.global.manutencao) return true
   if (e.status === 'trial' && e.trial_ate && new Date(e.trial_ate + 'T23:59:59-03:00') < new Date()) return true
-  return ['suspensa', 'cancelada'].includes(e.status)
+  // inadimplente: aguardando pagamento (1ª fatura ou renovação vencida há mais de 5 dias)
+  return ['suspensa', 'cancelada', 'inadimplente'].includes(e.status)
 }
 
 /** Para páginas: exige login, empresa e permissão; senão redireciona. */

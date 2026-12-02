@@ -54,7 +54,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ q
     <>
       <Cabecalho titulo="Estoque" descricao="Saldos atualizados automaticamente por vendas, compras recebidas e ordens de serviço. Ajustes manuais ficam registrados com motivo e autor."
         acoes={podeMov && <NovoMovimento produtos={d.produtos} verCusto={verCusto} />} />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Indicador rotulo="Itens controlados" valor={numero(d.resumo.itens)} />
         {verCusto && <Indicador rotulo="Valor em estoque (custo)" valor={moeda(d.resumo.valor)} detalhe="Saldo × custo médio" />}
         <Indicador rotulo="Abaixo do mínimo" valor={numero(d.resumo.baixo)} tom={d.resumo.baixo ? 'erro' : 'neutro'} />

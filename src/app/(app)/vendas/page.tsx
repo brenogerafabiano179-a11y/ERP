@@ -47,7 +47,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ t
         descricao={tipo === 'orcamento' ? 'Propostas enviadas aos clientes. Ao aprovar, o orçamento vira pedido com a mesma numeração.' : 'Ao faturar um pedido, o sistema baixa o estoque, gera as contas a receber e a comissão do vendedor.'}
         acoes={pode(ctx, 'vendas', 'criar') && <BotaoLink href={`/vendas/novo?tipo=${tipo}`} variante="primario"><Plus size={15} /> {tipo === 'orcamento' ? 'Novo orçamento' : `Novo ${voc.pedido.toLowerCase()}`}</BotaoLink>} />
       {tipo === 'pedido' && (
-        <div className="mb-4 grid gap-3 sm:grid-cols-3">
+        <div className="mb-4 grid grid-cols-2 gap-3 sm:grid-cols-3">
           <Indicador rotulo="Faturado no mês" valor={moeda(d.mes!.fat)} detalhe={`${d.mes!.qtd} venda(s)`} />
           <Indicador rotulo="Aguardando faturamento" valor={moeda(c('aprovado')?.soma ?? 0)} detalhe={`${c('aprovado')?.n ?? 0} pedido(s)`} />
           <Indicador rotulo="Ticket médio do mês" valor={moeda(d.mes!.qtd ? d.mes!.fat / d.mes!.qtd : 0)} />

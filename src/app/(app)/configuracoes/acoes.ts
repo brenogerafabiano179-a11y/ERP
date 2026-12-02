@@ -1,5 +1,7 @@
 'use server'
 
+import { emails, urlBase } from '@/server/email'
+import { semearDemo, removerDemo } from '@/server/servicos/demo'
 import { z } from 'zod'
 import { executar, validar, auditar, soDigitos, ErroNegocio, zOpc, garantirDaEmpresa } from '@/server/acao'
 import { hashToken, novoToken } from '@/server/auth'
@@ -56,7 +58,7 @@ export async function salvarModulos(e: unknown) {
 
 // ------------------------------------------------------------------ Usuários e convites
 export async function convidarUsuario(e: unknown) {
-  return executar('config', 'administrar', async (db, ctx) => {
+  const r = await executar('config', 'administrar', async (db, ctx) => {
     const d = validar(z.object({ email: z.string().trim().toLowerCase().email('E-mail inválido'), perfil_id: z.string().uuid('Escolha um perfil') }), e)
     const lim = await db.um<{ limite: number | null; usados: number; pend: number }>(
       `select p.limite_usuarios limite, (select count(*)::int from membros where ativo) usados,
@@ -73,8 +75,11 @@ export async function convidarUsuario(e: unknown) {
     await db.q(`insert into convites (empresa_id, email, perfil_id, token_hash, expira_em, criado_por) values (app_empresa(), $1, $2, $3, now() + interval '7 days', app_usuario())`,
       [d.email, d.perfil_id, hashToken(token)])
     await auditar(db, ctx, 'convidar', 'usuario', null, null, { email: d.email })
-    return { link: `/convite/${token}` }
+    return { link: `/convite/${token}`, email: d.email, empresa: ctx.empresa.fantasia || ctx.empresa.razao_social, quem: ctx.usuario.nome, enviado: false }
   }, { revalidar: ['/configuracoes/usuarios'] })
+  // e-mail fora da transação; se falhar, o link continua disponível para enviar manualmente
+  if (r.ok && r.dados) r.dados.enviado = await emails.convite(r.dados.email, r.dados.empresa, r.dados.quem, urlBase() + r.dados.link)
+  return r
 }
 
 export async function cancelarConvite(e: { id: string }) {
@@ -212,4 +217,19 @@ export async function exportarDados() {
     await auditar(db, ctx, 'exportar', 'dados', ctx.empresa.id)
     return JSON.stringify(out)
   })
+}
+
+// ------------------------------------------------------------------ Demonstração
+export async function carregarDemo() {
+  return executar('config', 'administrar', async (db, ctx) => {
+    const r = await semearDemo(db, ctx, ctx.empresa.segmento)
+    await auditar(db, ctx, 'carregar_demo', 'empresa', ctx.empresa.id, null, r)
+  }, { revalidar: ['/', '/inicio', '/configuracoes/privacidade'], msg: 'Dados de demonstração carregados.' })
+}
+
+export async function removerDemoAcao() {
+  return executar('config', 'administrar', async (db, ctx) => {
+    await removerDemo(db)
+    await auditar(db, ctx, 'remover_demo', 'empresa', ctx.empresa.id)
+  }, { revalidar: ['/', '/inicio', '/configuracoes/privacidade'], msg: 'Dados de demonstração removidos.' })
 }

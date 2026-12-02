@@ -2,7 +2,7 @@ import { NextResponse, type NextRequest } from 'next/server'
 
 // Proteção de rotas na borda: sem cookie de sessão, nenhuma tela interna é servida.
 // A validação real da sessão, da empresa e das permissões acontece no servidor (auth.ts) e no banco (RLS).
-const PUBLICAS = ['/entrar', '/cadastro', '/convite', '/admin/entrar', '/api/saude']
+const PUBLICAS = ['/entrar', '/cadastro', '/convite', '/admin/entrar', '/api/saude', '/api/cron', '/recuperar', '/redefinir', '/termos', '/privacidade']
 
 export function middleware(req: NextRequest) {
   const p = req.nextUrl.pathname

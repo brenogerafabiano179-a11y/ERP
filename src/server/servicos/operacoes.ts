@@ -24,7 +24,7 @@ export async function salvarCompra(db: Db, ctx: Ctx, c: CompraEntrada) {
     if (a.status !== 'rascunho' && a.status !== 'enviado') throw new ErroNegocio('Compra recebida ou cancelada não pode ser alterada.')
     await db.q(`update compras set fornecedor_id=$2, data=$3, previsao=$4, total=$5, parcelas=$6, primeiro_vencimento=$7, observacoes=$8 where id=$1`,
       [id, c.fornecedor_id, c.data, c.previsao, total, c.parcelas, c.primeiro_vencimento, c.observacoes])
-    await db.q('delete from compra_itens where compra_id = $1', [id])
+    await db.q('delete from compra_itens where compra_id = $1 order by produto_id', [id])
   } else {
     const n = (await db.um<{ n: number }>("select proximo_numero('compra') as n"))!.n
     id = (await db.um<{ id: string }>(
@@ -47,7 +47,7 @@ export async function receberCompra(db: Db, ctx: Ctx, id: string) {
     'select numero, status, fornecedor_id, total, parcelas, primeiro_vencimento from compras where id = $1 for update', [id])
   if (!c) throw new ErroNegocio('Compra não encontrada.')
   if (!['rascunho', 'enviado'].includes(c.status)) throw new ErroNegocio('Esta compra já foi recebida ou cancelada.')
-  const itens = await db.q<{ produto_id: string; quantidade: number; custo_unit: number }>('select produto_id, quantidade, custo_unit from compra_itens where compra_id = $1', [id])
+  const itens = await db.q<{ produto_id: string; quantidade: number; custo_unit: number }>('select produto_id, quantidade, custo_unit from compra_itens where compra_id = $1 order by produto_id', [id])
   for (const i of itens)
     await movimentar(db, ctx, { produto_id: i.produto_id, tipo: 'entrada', quantidade: i.quantidade, custo_unit: i.custo_unit, origem_tipo: 'compra', origem_id: id, observacao: `Compra nº ${c.numero}` })
   const cat = await categoriaPorNome(db, 'Compras de mercadorias', 'despesa')

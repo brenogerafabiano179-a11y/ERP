@@ -2,7 +2,7 @@ import { exigirPagina, pode } from '@/server/auth'
 import { ler } from '@/server/acao'
 import { Cabecalho, Indicador } from '@/components/ui/base'
 import { moeda } from '@/lib/formato'
-import { QuadroCRM, type Op } from './quadro'
+import { QuadroCRM, NovaOportunidadeBotao, type Op } from './quadro'
 
 export const metadata = { title: 'CRM e funil' }
 
@@ -27,8 +27,9 @@ export default async function Page() {
   const conv = ganhas.length + perdidas.length ? (ganhas.length / (ganhas.length + perdidas.length)) * 100 : null
   return (
     <>
-      <Cabecalho titulo="CRM e funil de vendas" descricao="Arraste os cartões entre as etapas. Ao gerar orçamento, a oportunidade é ligada à venda e vai para Ganha quando ele for aprovado." />
-      <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+      <Cabecalho titulo="CRM e funil de vendas" descricao="Arraste os cartões entre as etapas. Ao gerar orçamento, a oportunidade é ligada à venda e vai para Ganha quando ele for aprovado."
+        acoes={pode(ctx, 'crm', 'criar') && <NovaOportunidadeBotao />} />
+      <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
         <Indicador rotulo="Em negociação" valor={moeda(abertas.reduce((s, o) => s + o.valor, 0))} detalhe={`${abertas.length} oportunidade(s)`} />
         <Indicador rotulo="Previsão ponderada" valor={moeda(ponderado)} detalhe="Valor × probabilidade da etapa" />
         <Indicador rotulo="Ganhas (120 dias)" valor={moeda(ganhas.reduce((s, o) => s + o.valor, 0))} detalhe={`${ganhas.length} negócio(s)`} tom="ok" />

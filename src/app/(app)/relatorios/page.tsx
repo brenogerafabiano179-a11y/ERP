@@ -51,7 +51,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
             <Td direita className={cx('num font-medium', total < 0 && 'text-bad')}>{moeda(total)}</Td>
           </tr>)
         return (<>
-          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Indicador rotulo="Receita bruta" valor={moeda(rec)} />
             <Indicador rotulo="Lucro bruto" valor={moeda(r.lucroBruto.total)} detalhe={`Margem bruta ${margem(r.lucroBruto.total)}`} />
             <Indicador rotulo="Resultado operacional" valor={moeda(r.operacional.total)} detalhe={`Margem ${margem(r.operacional.total)}`} tom={r.operacional.total < 0 ? 'erro' : 'ok'} />
@@ -84,7 +84,7 @@ export default async function Page({ searchParams }: { searchParams: Promise<{ a
         const v = d.vendas
         const margem = v.totais.total ? (v.totais.total - v.totais.custo) / v.totais.total : null
         return (<>
-          <div className="mb-4 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+          <div className="mb-4 grid grid-cols-2 gap-3 xl:grid-cols-4">
             <Indicador rotulo="Faturamento" valor={moeda(v.totais.total)} detalhe={`${numero(v.totais.qtd)} venda(s)`} />
             <Indicador rotulo="Ticket médio" valor={moeda(v.totais.qtd ? v.totais.total / v.totais.qtd : 0)} />
             <Indicador rotulo="Clientes atendidos" valor={numero(v.totais.clientes)} />

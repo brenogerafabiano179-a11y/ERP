@@ -14,7 +14,7 @@ export function GraficoReceitaDespesa({ dados }: { dados: { mes: string; receita
       <BarChart data={dados} margin={{ top: 8, right: 8, left: 0, bottom: 0 }} barGap={3}>
         <CartesianGrid vertical={false} stroke="#eef0f3" />
         <XAxis dataKey="mes" tick={eixo} axisLine={false} tickLine={false} />
-        <YAxis tick={eixo} axisLine={false} tickLine={false} tickFormatter={(v) => moedaCurta(v).replace('R$ ', '')} width={52} />
+        <YAxis tick={eixo} axisLine={false} tickLine={false} tickFormatter={(v) => moedaCurta(v).replace(/^R\$\s/, '')} width={52} />
         <Tooltip {...tip} formatter={(v) => moeda(Number(v))} cursor={{ fill: '#f2f4f7' }} />
         <Legend iconType="circle" iconSize={8} wrapperStyle={{ fontSize: 12, paddingTop: 6 }} />
         <Bar dataKey="receitas" name="Recebido" fill="#0b7a5f" radius={[3, 3, 0, 0]} maxBarSize={28} />
@@ -33,7 +33,7 @@ export function GraficoSaldo({ dados }: { dados: { dia: string; saldo: number }[
         </defs>
         <CartesianGrid vertical={false} stroke="#eef0f3" />
         <XAxis dataKey="dia" tick={eixo} axisLine={false} tickLine={false} minTickGap={24} />
-        <YAxis tick={eixo} axisLine={false} tickLine={false} tickFormatter={(v) => moedaCurta(v).replace('R$ ', '')} width={56} />
+        <YAxis tick={eixo} axisLine={false} tickLine={false} tickFormatter={(v) => moedaCurta(v).replace(/^R\$\s/, '')} width={56} />
         <Tooltip {...tip} formatter={(v) => moeda(Number(v))} />
         <Area type="monotone" dataKey="saldo" name="Saldo projetado" stroke="#0b7a5f" strokeWidth={2} fill="url(#gs)" />
       </AreaChart>

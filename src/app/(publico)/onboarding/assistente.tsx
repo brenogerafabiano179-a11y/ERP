@@ -14,6 +14,7 @@ const PASSOS = [
 
 export function Assistente({ nome, segmentos, modulos }: { nome: string; segmentos: Seg[]; modulos: Mod[] }) {
   const [passo, setPasso] = useState(0)
+  const [demo, setDemo] = useState(false)
   const [emp, setEmp] = useState({ razao_social: '', fantasia: '', documento: '', telefone: '', cidade: '', uf: '', regime: 'Simples Nacional', colaboradores: '1 a 5' })
   const [seg, setSeg] = useState<string>('')
   const [mods, setMods] = useState<string[]>([])
@@ -125,6 +126,11 @@ export function Assistente({ nome, segmentos, modulos }: { nome: string; segment
               <dt className="text-ink-3">Módulos</dt><dd>{mods.map((m) => modulos.find((x) => x.id === m)?.nome).join(', ')}</dd>
               <dt className="text-ink-3">Criado automaticamente</dt><dd>Plano de contas gerencial, caixa e conta bancária, funil de vendas do segmento, perfis de acesso e filial matriz.</dd>
             </dl>
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-line p-3 hover:bg-subtle/50">
+              <input type="checkbox" checked={demo} onChange={(e) => setDemo(e.target.checked)} className="mt-0.5 size-4 accent-[var(--color-brand)]" />
+              <span><span className="font-medium text-ink">Começar com dados de exemplo</span>
+                <span className="mt-0.5 block text-[12.5px] text-ink-3">Clientes, produtos, vendas e contas fictícios do seu segmento, com o selo "Demonstração", para explorar o sistema. Você remove tudo com um clique em Configurações › Privacidade.</span></span>
+            </label>
             {Object.keys(campos).length > 0 && <p className="text-bad">{Object.values(campos)[0]}</p>}
           </div>
         )}
@@ -134,7 +140,7 @@ export function Assistente({ nome, segmentos, modulos }: { nome: string; segment
         <Botao onClick={() => setPasso(passo - 1)} disabled={passo === 0}>Voltar</Botao>
         {passo < 3
           ? <Botao variante="primario" onClick={() => setPasso(passo + 1)} disabled={!podeAvancar}>Continuar</Botao>
-          : <Botao variante="primario" carregando={pendente} onClick={() => executar({ ...emp, segmento: seg, modulos: mods })}>Concluir e abrir o sistema</Botao>}
+          : <Botao variante="primario" carregando={pendente} onClick={() => executar({ ...emp, segmento: seg, modulos: mods, demo })}>Concluir e abrir o sistema</Botao>}
       </div>
     </div>
   )

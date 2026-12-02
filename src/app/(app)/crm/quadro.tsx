@@ -1,6 +1,6 @@
 'use client'
 import Link from 'next/link'
-import { useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Plus, Phone, Calendar, MessageCircle, Mail, StickyNote, FileText } from 'lucide-react'
 import { AreaTexto, Avatar, Botao, BotaoLink, Campo, Entrada, Selecao, cx } from '@/components/ui/base'
 import { FormularioAcao, Modal, useAcao } from '@/components/ui/cliente'
@@ -38,7 +38,7 @@ export function QuadroCRM({ etapas, ops, atividades, clientes, colaboradores, po
 
   return (
     <>
-      {podeCriar && <div className="mb-4 flex justify-end"><Botao variante="primario" onClick={() => setForm({ etapa_id: etapas[0]?.id })}><Plus size={15} /> Nova oportunidade</Botao></div>}
+      <AbrirNova aoAbrir={() => podeCriar && setForm({ etapa_id: etapas[0]?.id })} />
       <div className="-mx-4 overflow-x-auto px-4 pb-4 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
         <div className="flex min-w-max gap-3">
           {etapas.map((et) => {
@@ -169,3 +169,13 @@ function FormOp({ op, etapas, clientes, colaboradores, vocCliente, aoFechar }: {
 }
 
 export function LinkPessoa({ id, nome }: { id: string; nome: string }) { return <Link href={`/cadastros/pessoa/${id}`} className="hover:underline">{nome}</Link> }
+
+/** O botão fica no cabeçalho da página; avisa o quadro por um evento da janela. */
+export function NovaOportunidadeBotao() {
+  return <Botao variante="primario" onClick={() => window.dispatchEvent(new Event('gf:nova-oportunidade'))}><Plus size={15} /> Nova oportunidade</Botao>
+}
+function AbrirNova({ aoAbrir }: { aoAbrir: () => void }) {
+  const ref = useRef(aoAbrir); ref.current = aoAbrir
+  useEffect(() => { const f = () => ref.current(); window.addEventListener('gf:nova-oportunidade', f); return () => window.removeEventListener('gf:nova-oportunidade', f) }, [])
+  return null
+}

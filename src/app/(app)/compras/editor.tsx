@@ -31,7 +31,7 @@ export function EditorCompra({ inicial, fornecedores, produtos }: { inicial: Com
 
   return (
     <div className="grid gap-4 lg:grid-cols-[1fr_320px]">
-      <div className="grid content-start gap-4">
+      <div className="grid min-w-0 content-start gap-4">
         <Cartao className="p-5">
           <div className="grid gap-4 sm:grid-cols-[1fr_160px_160px]">
             <Campo rotulo="Fornecedor" obrigatorio erro={campos.fornecedor_id}>

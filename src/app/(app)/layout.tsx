@@ -24,7 +24,8 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       aviso={ctx.global.manutencao ? <>Sistema em manutenção: consultas liberadas, lançamentos temporariamente bloqueados.{ctx.global.aviso && ` ${ctx.global.aviso}`}</>
         : ctx.global.aviso ? <>{ctx.global.aviso}</>
         : bloqueada
-        ? <>Sua conta está em modo somente leitura. <Link href="/configuracoes/assinatura" className="font-semibold underline">Escolher um plano</Link></>
+        ? e.status === 'inadimplente' ? <>Aguardando pagamento: o sistema está em modo somente leitura até a confirmação. <Link href="/configuracoes/assinatura" className="font-semibold underline">Ver fatura</Link></>
+        : <>Sua conta está em modo somente leitura. <Link href="/configuracoes/assinatura" className="font-semibold underline">Escolher um plano</Link></>
         : diasTrial != null
           ? <>Teste grátis: {diasTrial <= 0 ? 'último dia' : `${diasTrial} dia${diasTrial > 1 ? 's' : ''} restante${diasTrial > 1 ? 's' : ''}`}. <Link href="/configuracoes/assinatura" className="font-semibold underline">Ver planos</Link></>
           : null}

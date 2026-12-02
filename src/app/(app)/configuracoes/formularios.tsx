@@ -91,20 +91,21 @@ export function FormModulos({ segAtual, segmentos, modulos, ativos, doPlano }: {
 export function Convidar({ perfis }: { perfis: { id: string; nome: string }[] }) {
   const [aberto, setAberto] = useState(false)
   const [link, setLink] = useState<string | null>(null)
+  const [enviado, setEnviado] = useState(false)
   return (
     <>
       <Botao variante="primario" onClick={() => { setLink(null); setAberto(true) }}><Plus size={15} /> Convidar pessoa</Botao>
       <Modal aberto={aberto} aoFechar={() => setAberto(false)} titulo="Convidar para a empresa" descricao="A pessoa cria a senha pelo link. O convite vale por 7 dias." largura="sm">
         {link ? (
           <div className="grid gap-3 text-[13px]">
-            <p className="text-ink-2">Convite criado. Envie este link para a pessoa (WhatsApp ou e-mail):</p>
+            <p className="text-ink-2">{enviado ? 'Convite enviado por e-mail. Se preferir, mande também este link pelo WhatsApp:' : 'Convite criado. Envie este link para a pessoa (WhatsApp ou e-mail):'}</p>
             <div className="flex gap-2"><Entrada readOnly value={link} onFocus={(e) => e.target.select()} />
               <Botao onClick={async () => { await navigator.clipboard.writeText(link); toast.success('Link copiado') }}><Copy size={14} /></Botao></div>
             <p className="text-[12px] text-ink-3">O envio automático por e-mail será ativado quando o provedor de e-mail for configurado.</p>
             <div className="flex justify-end"><Botao onClick={() => setAberto(false)}>Concluir</Botao></div>
           </div>
         ) : (
-          <FormularioAcao acao={convidarUsuario} aoConcluir={(d) => setLink(window.location.origin + (d as { link: string }).link)} className="grid gap-4">
+          <FormularioAcao acao={convidarUsuario} aoConcluir={(d) => { const x = d as { link: string; enviado: boolean }; setEnviado(x.enviado); setLink(window.location.origin + x.link) }} className="grid gap-4">
             {({ pendente, campos }) => (
               <>
                 <Campo rotulo="E-mail" obrigatorio erro={campos.email}><Entrada name="email" type="email" autoFocus /></Campo>

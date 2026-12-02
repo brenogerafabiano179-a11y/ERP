@@ -62,7 +62,7 @@ export function EditorVenda({ inicial, clientes, vendedores, produtos, vocClient
 
   return (
     <div className="grid gap-4 xl:grid-cols-[1fr_340px]">
-      <div className="grid content-start gap-4">
+      <div className="grid min-w-0 content-start gap-4">
         <Cartao className="grid gap-4 p-4 sm:grid-cols-2">
           <Campo rotulo={vocCliente} obrigatorio erro={campos.pessoa_id}>
             <Combobox opcoes={clientes.map((c) => ({ valor: c.id, rotulo: c.nome, detalhe: fmtDoc(c.documento) || undefined }))} valor={pessoa} aoMudar={(v) => setPessoa(v)}

@@ -143,10 +143,20 @@ export function TabelaTitulos({ titulos, tipo, contas, categorias, centros, pode
   const [baixa, setBaixa] = useState<Titulo[] | null>(null)
   const [edit, setEdit] = useState<Titulo | null>(null)
   const [canc, setCanc] = useState<Titulo | null>(null)
-  const [menu, setMenu] = useState<string | null>(null)
-  const { executar: estornarAcao } = useAcao(estornar)
+  const [estorno, setEstorno] = useState<Titulo | null>(null)
+  const [menu, setMenuId] = useState<string | null>(null)
+  const [pos, setPos] = useState<{ top: number; left: number }>({ top: 0, left: 0 })
+  const setMenu = (id: string | null, el?: HTMLElement) => { if (id && el) { const r = el.getBoundingClientRect(); const alto = 160; setPos({ top: r.bottom + alto > window.innerHeight ? r.top - alto : r.bottom + 4, left: Math.max(8, r.right - 192) }) } setMenuId(id) }
+  const { executar: estornarAcao, pendente: estornando } = useAcao(estornar, { aoConcluir: () => setEstorno(null) })
   useEffect(() => setSel([]), [titulos])
-  useEffect(() => { const f = () => setMenu(null); document.addEventListener('click', f); return () => document.removeEventListener('click', f) }, [])
+  useEffect(() => {
+    // a raiz do React no App Router é o próprio document: o clique que abre o menu também chega aqui,
+    // então ignoramos cliques no botão de ações e dentro do menu
+    const fora = (e: MouseEvent) => { if (!(e.target as Element).closest?.('[data-menu-acoes],[role=menu]')) setMenuId(null) }
+    const fechar = () => setMenuId(null)
+    document.addEventListener('click', fora); window.addEventListener('scroll', fechar, true); window.addEventListener('resize', fechar)
+    return () => { document.removeEventListener('click', fora); window.removeEventListener('scroll', fechar, true); window.removeEventListener('resize', fechar) }
+  }, [])
   const abertos = useMemo(() => titulos.filter((t) => t.status === 'aberto'), [titulos])
   const selTit = titulos.filter((t) => sel.includes(t.id))
   const somaSel = selTit.reduce((s, t) => s + t.valor, 0)
@@ -165,9 +175,9 @@ export function TabelaTitulos({ titulos, tipo, contas, categorias, centros, pode
           <thead><tr className="text-[11.5px] uppercase tracking-[0.04em] text-ink-3">
             <th className="w-10 border-b border-line bg-subtle/70 px-3 py-2">{podeEditar && abertos.length > 0 && <input type="checkbox" aria-label="Selecionar todos" checked={sel.length === abertos.length && sel.length > 0} onChange={(e) => setSel(e.target.checked ? abertos.map((t) => t.id) : [])} className="size-4 accent-[var(--color-brand)]" />}</th>
             <th className="border-b border-line bg-subtle/70 px-3 py-2 text-left font-medium">Descrição</th>
-            <th className="border-b border-line bg-subtle/70 px-3 py-2 text-left font-medium">Categoria</th>
+            <th className="hidden border-b border-line bg-subtle/70 px-3 py-2 text-left font-medium md:table-cell">Categoria</th>
             <th className="border-b border-line bg-subtle/70 px-3 py-2 text-left font-medium">Vencimento</th>
-            <th className="border-b border-line bg-subtle/70 px-3 py-2 text-left font-medium">Situação</th>
+            <th className="hidden border-b border-line bg-subtle/70 px-3 py-2 text-left font-medium sm:table-cell">Situação</th>
             <th className="border-b border-line bg-subtle/70 px-3 py-2 text-right font-medium">Valor</th>
             <th className="w-12 border-b border-line bg-subtle/70" /></tr></thead>
           <tbody>
@@ -181,19 +191,19 @@ export function TabelaTitulos({ titulos, tipo, contas, categorias, centros, pode
                     <span className="block font-medium text-ink">{href ? <Link href={href} className="hover:underline">{t.descricao}</Link> : t.descricao}</span>
                     <span className="text-[12px] text-ink-3">{t.pessoa ?? '—'}{t.forma_pagamento ? ` · ${t.forma_pagamento}` : ''}</span>
                   </td>
-                  <td className="border-b border-line px-3 py-2.5 text-ink-2">{t.categoria ?? <span className="text-ink-4">Sem categoria</span>}</td>
+                  <td className="hidden border-b border-line px-3 py-2.5 text-ink-2 md:table-cell">{t.categoria ?? <span className="text-ink-4">Sem categoria</span>}</td>
                   <td className={cx('num border-b border-line px-3 py-2.5', vencido ? 'font-medium text-bad' : 'text-ink-2')}>{data(t.vencimento)}</td>
-                  <td className="border-b border-line px-3 py-2.5"><SeloStatus status={vencido ? 'vencido' : t.status} />{t.pago_em && <span className="ml-2 text-[12px] text-ink-3">em {data(t.pago_em)}</span>}</td>
+                  <td className="hidden border-b border-line px-3 py-2.5 sm:table-cell"><SeloStatus status={vencido ? 'vencido' : t.status} />{t.pago_em && <span className="ml-2 text-[12px] text-ink-3">em {data(t.pago_em)}</span>}</td>
                   <td className="num border-b border-line px-3 py-2.5 text-right font-medium text-ink">{moeda(t.valor)}{t.valor_pago != null && t.valor_pago !== t.valor && <span className="block text-[11.5px] font-normal text-ink-3">pago {moeda(t.valor_pago)}</span>}</td>
                   <td className="relative border-b border-line px-2 py-2.5 text-right">
                     {(podeEditar || podeExcluir) && t.status !== 'cancelado' && (
-                      <button onClick={(e) => { e.stopPropagation(); setMenu(menu === t.id ? null : t.id) }} className="rounded-md p-1.5 text-ink-3 hover:bg-muted" aria-label="Ações"><MoreHorizontal size={15} /></button>
+                      <button onClick={(e) => { e.stopPropagation(); setMenu(menu === t.id ? null : t.id, e.currentTarget) }} className="rounded-md p-1.5 text-ink-3 hover:bg-muted" data-menu-acoes aria-label="Ações" aria-haspopup="menu" aria-expanded={menu === t.id}><MoreHorizontal size={15} /></button>
                     )}
                     {menu === t.id && (
-                      <div className="absolute right-2 top-10 z-20 w-48 rounded-lg border border-line bg-surface p-1 text-left shadow-pop animate-in" onClick={(e) => e.stopPropagation()}>
+                      <div role="menu" style={{ top: pos.top, left: pos.left }} className="fixed z-50 w-48 rounded-lg border border-line bg-surface p-1 text-left shadow-pop animate-in" onClick={(e) => e.stopPropagation()}>
                         {t.status === 'aberto' && podeEditar && <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] hover:bg-subtle" onClick={() => { setMenu(null); setBaixa([t]) }}><CheckCircle2 size={14} /> {tipo === 'receber' ? 'Receber' : 'Pagar'}</button>}
                         {t.status === 'aberto' && podeEditar && <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] hover:bg-subtle" onClick={() => { setMenu(null); setEdit(t) }}><Pencil size={14} /> Editar</button>}
-                        {t.status === 'pago' && podeEditar && <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] hover:bg-subtle" onClick={() => { setMenu(null); estornarAcao({ id: t.id }) }}><Undo2 size={14} /> Estornar baixa</button>}
+                        {t.status === 'pago' && podeEditar && <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] hover:bg-subtle" onClick={() => { setMenu(null); setEstorno(t) }}><Undo2 size={14} /> Estornar baixa</button>}
                         {t.status === 'aberto' && podeExcluir && <button className="flex w-full items-center gap-2 rounded-md px-2 py-1.5 text-[13px] text-bad hover:bg-bad-bg" onClick={() => { setMenu(null); setCanc(t) }}><Ban size={14} /> Cancelar</button>}
                       </div>
                     )}
@@ -207,6 +217,12 @@ export function TabelaTitulos({ titulos, tipo, contas, categorias, centros, pode
       {baixa && <ModalBaixa titulos={baixa} tipo={tipo} contas={contas} aoFechar={() => setBaixa(null)} />}
       {edit && <ModalEditar t={edit} categorias={categorias} centros={centros} tipo={tipo} aoFechar={() => setEdit(null)} />}
       {canc && <ModalCancelar t={canc} aoFechar={() => setCanc(null)} />}
+      {estorno && (
+        <Modal aberto aoFechar={() => setEstorno(null)} titulo="Estornar baixa?" descricao={`${estorno.descricao} · ${moeda(estorno.valor_pago ?? estorno.valor)}`} largura="sm"
+          rodape={<><Botao onClick={() => setEstorno(null)}>Voltar</Botao><Botao variante="perigo" carregando={estornando} onClick={() => estornarAcao({ id: estorno.id })}>Estornar</Botao></>}>
+          <p className="text-[13.5px] text-ink-2">O título volta para em aberto e o valor sai do saldo da conta. A operação fica registrada na auditoria.</p>
+        </Modal>
+      )}
     </>
   )
 }

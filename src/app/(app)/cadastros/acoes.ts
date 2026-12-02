@@ -60,6 +60,11 @@ export async function excluirPessoa(e: { id: string }) {
   return executar('cadastros', 'excluir', async (db, ctx) => {
     const antes = await db.um('select * from pessoas where id = $1', [e.id])
     if (!antes) throw new ErroNegocio('Cadastro não encontrado.')
+    // histórico nunca é desligado em silêncio: com movimento, só desativando
+    const uso = await db.um<{ n: number }>(`select (select count(*) from vendas where pessoa_id = $1) + (select count(*) from lancamentos where pessoa_id = $1)
+      + (select count(*) from compras where fornecedor_id = $1) + (select count(*) from ordens_servico where pessoa_id = $1)
+      + (select count(*) from oportunidades where pessoa_id = $1) + (select count(*) from projetos where pessoa_id = $1) as n`, [e.id])
+    if (Number(uso!.n) > 0) throw new ErroNegocio('Este cadastro tem vendas, contas, compras, OS, oportunidades ou projetos. Para preservar o histórico, desative em vez de excluir.')
     await db.q('delete from pessoas where id = $1', [e.id])
     await auditar(db, ctx, 'excluir', 'pessoa', e.id, antes)
   }, { revalidar: ['/cadastros/clientes', '/cadastros/fornecedores'], msg: 'Cadastro excluído.' })

@@ -5,7 +5,7 @@ export const moedaCurta = (v: number) => {
   const a = Math.abs(v)
   if (a >= 1e6) return 'R$ ' + (v / 1e6).toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + ' mi'
   if (a >= 1e3) return 'R$ ' + (v / 1e3).toLocaleString('pt-BR', { maximumFractionDigits: a >= 1e4 ? 0 : 1 }) + ' mil'
-  return moeda(v)
+  return 'R$ ' + v.toLocaleString('pt-BR', { maximumFractionDigits: 0 })
 }
 
 export const numero = (v: number | null | undefined, casas = 0) =>
@@ -13,8 +13,10 @@ export const numero = (v: number | null | undefined, casas = 0) =>
 
 export const pct = (v: number) => (v >= 0 ? '+' : '') + v.toLocaleString('pt-BR', { maximumFractionDigits: 1 }) + '%'
 
-export const data = (s: string | null | undefined) => {
+export const data = (s: string | Date | null | undefined) => {
   if (!s) return '—'
+  // timestamptz chega como Date: converte para o dia no fuso de Brasília
+  if (s instanceof Date) return s.toLocaleDateString('pt-BR', { timeZone: 'America/Sao_Paulo' })
   const d = s.slice(0, 10)
   return `${d.slice(8, 10)}/${d.slice(5, 7)}/${d.slice(0, 4)}`
 }
@@ -52,7 +54,7 @@ export const telefone = (s: string | null | undefined) => {
 }
 
 export const iniciais = (nome: string) =>
-  nome.split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('')
+  nome.replace(/\(.*?\)/g, ' ').replace(/[^\p{L}\s]/gu, ' ').split(/\s+/).filter(Boolean).slice(0, 2).map((p) => p[0]?.toUpperCase()).join('') || '?'
 
 export function validaCPF(c: string) {
   c = c.replace(/\D/g, '')
